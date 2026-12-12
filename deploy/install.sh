@@ -63,7 +63,10 @@ fi
 if ! grep -q "managed by Certbot" /etc/nginx/sites-available/blackumber.com 2>/dev/null; then
   install -m 644 "$HERE/nginx/blackumber.com.conf" /etc/nginx/sites-available/blackumber.com
 fi
-ln -sf /etc/nginx/sites-available/blackumber.com /etc/nginx/sites-enabled/blackumber.com
+# Linked as zz-* so it sorts last: nginx uses the first-loaded port-80 site as
+# the default for requests by IP, and that must stay the existing site.
+rm -f /etc/nginx/sites-enabled/blackumber.com
+ln -sf /etc/nginx/sites-available/blackumber.com /etc/nginx/sites-enabled/zz-blackumber.com
 nginx -t
 systemctl reload nginx
 
