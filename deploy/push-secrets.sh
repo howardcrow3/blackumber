@@ -3,13 +3,13 @@
 # the server over SSH, readable only by the services that need them. Nothing
 # secret is written to this repo or printed.
 #
-#   ALLOWED_EMAIL=you@gmail.com deploy/push-secrets.sh
+#   deploy/push-secrets.sh
 #
-# Reads ~/daytrader/.env and ~/daytrader/.oauth (CLIENT_ID=..., CLIENT_SECRET=...).
+# Reads ~/daytrader/.env and ~/daytrader/.oauth
+# (CLIENT_ID=..., CLIENT_SECRET=..., ALLOWED_EMAIL=... the Google address allowed in).
 # Connects with EC2 Instance Connect: a throwaway key valid for 60 seconds.
 set -euo pipefail
 
-: "${ALLOWED_EMAIL:?set ALLOWED_EMAIL to the Google address allowed to sign in}"
 AWS_PROFILE="${AWS_PROFILE:-boynamedcrow}"
 REGION="${REGION:-us-east-2}"
 INSTANCE_ID="${INSTANCE_ID:-i-0b64260068bec4110}"
@@ -30,7 +30,8 @@ aws ec2-instance-connect send-ssh-public-key --region "$REGION" --instance-id "$
 
 client_id="$(sed -n 's/^CLIENT_ID=//p' "$OAUTH_FILE" | tr -d '"'\'' ')"
 client_secret="$(sed -n 's/^CLIENT_SECRET=//p' "$OAUTH_FILE" | tr -d '"'\'' ')"
-[ -n "$client_id" ] && [ -n "$client_secret" ] || { echo "CLIENT_ID/CLIENT_SECRET missing in $OAUTH_FILE"; exit 1; }
+ALLOWED_EMAIL="${ALLOWED_EMAIL:-$(sed -n 's/^ALLOWED_EMAIL=//p' "$OAUTH_FILE" | tr -d '"'\'' ')}"
+[ -n "$client_id" ] && [ -n "$client_secret" ] && [ -n "$ALLOWED_EMAIL" ] || { echo "CLIENT_ID, CLIENT_SECRET or ALLOWED_EMAIL missing in $OAUTH_FILE"; exit 1; }
 {
   printf 'OAUTH2_PROXY_CLIENT_ID=%s\n' "$client_id"
   printf 'OAUTH2_PROXY_CLIENT_SECRET=%s\n' "$client_secret"
