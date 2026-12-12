@@ -1,0 +1,21 @@
+[Unit]
+Description=oauth2-proxy (Google login in front of the DayTrader dashboard)
+After=network-online.target daytrader.service
+Wants=network-online.target
+
+[Service]
+User=oauth2-proxy
+Group=oauth2-proxy
+# Client ID, client secret and cookie secret: /etc/oauth2-proxy/secrets.env
+# (mode 600), written by deploy/push-secrets.sh. Never in git.
+EnvironmentFile=/etc/oauth2-proxy/secrets.env
+ExecStart=/usr/local/bin/oauth2-proxy --config=/etc/oauth2-proxy/oauth2-proxy.cfg
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

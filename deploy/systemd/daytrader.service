@@ -1,0 +1,25 @@
+[Unit]
+Description=DayTrader dashboard (FastAPI on 127.0.0.1:8050)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=daytrader
+Group=daytrader
+WorkingDirectory=/opt/daytrader
+# Secrets live in /opt/daytrader/.env (mode 600, owned by daytrader), copied
+# from the owner's Mac by deploy/push-secrets.sh. Never in git.
+Environment=HOST=127.0.0.1
+ExecStart=/opt/daytrader/.venv/bin/python -m dashboard
+Restart=always
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/daytrader/data
+
+[Install]
+WantedBy=multi-user.target
