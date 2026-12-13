@@ -18,8 +18,8 @@ id oauth2-proxy >/dev/null 2>&1 || useradd --system --no-create-home --shell /us
 
 # App code.
 if [ -d /opt/daytrader/.git ]; then
-  git -C /opt/daytrader fetch -q origin "$DAYTRADER_BRANCH"
-  git -C /opt/daytrader checkout -q -B "$DAYTRADER_BRANCH" FETCH_HEAD
+  git -c safe.directory=/opt/daytrader -C /opt/daytrader fetch -q origin "$DAYTRADER_BRANCH"
+  git -c safe.directory=/opt/daytrader -C /opt/daytrader checkout -q -B "$DAYTRADER_BRANCH" FETCH_HEAD
 else
   git clone -q --branch "$DAYTRADER_BRANCH" "$DAYTRADER_REPO" /opt/daytrader
 fi
