@@ -16,6 +16,8 @@ Runs on the `howardcrow-ec2-ubuntu` server next to the other sites, which this s
 - `deploy/systemd/`: services that restart on their own.
 - `deploy/nginx/blackumber.com.conf`: the nginx site; certbot adds HTTPS.
 - `deploy/oauth2-proxy.cfg`: Google login settings, only addresses in `/etc/oauth2-proxy/allowed-emails.txt` get in.
+  Visitors who aren't signed in see the landing page from the DayTrader repo (`dashboard/welcome.html`),
+  which `install.sh` copies to `/etc/oauth2-proxy/templates/sign_in.html`.
 
 ## Secrets
 
