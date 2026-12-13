@@ -44,6 +44,13 @@ if ! /usr/local/bin/oauth2-proxy --version 2>/dev/null | grep -q "${OAUTH2_PROXY
 fi
 install -d -m 750 -o root -g oauth2-proxy /etc/oauth2-proxy
 install -m 640 -o root -g oauth2-proxy "$HERE/oauth2-proxy.cfg" /etc/oauth2-proxy/oauth2-proxy.cfg
+# Landing page shown before sign-in: kept in the DayTrader repo, used here as oauth2-proxy's sign-in template.
+install -d -m 750 -o root -g oauth2-proxy /etc/oauth2-proxy/templates
+if [ -f /opt/daytrader/dashboard/welcome.html ]; then
+  install -m 640 -o root -g oauth2-proxy /opt/daytrader/dashboard/welcome.html /etc/oauth2-proxy/templates/sign_in.html
+else
+  rm -f /etc/oauth2-proxy/templates/sign_in.html  # older DayTrader branch: oauth2-proxy's own sign-in page
+fi
 
 # systemd services.
 install -m 644 "$HERE/systemd/daytrader.service" /etc/systemd/system/daytrader.service
